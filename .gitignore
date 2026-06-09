@@ -1,0 +1,33 @@
+# Variables de entorno (NUNCA subir la API key)
+.env
+
+# Entornos virtuales
+venv/
+.venv/
+env/
+ENV/
+
+# Datos: pesados y reproducibles ejecutando main.py.
+# No tiene sentido versionarlos en git.
+datasets/
+dataset_unido/
+
+# Modelos entrenados y resultados de entrenamiento
+runs/
+weights/
+*.pt
+*.onnx
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

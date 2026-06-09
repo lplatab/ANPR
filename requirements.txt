@@ -1,0 +1,12 @@
+# Dependencias del pipeline de deteccion de placas (main.py)
+# Instalar con:  pip install -r requirements.txt
+
+opencv-python==4.13.0.92
+opencv-python-headless==4.10.0.84 # Revisar si lo puedo eliminar
+PyYAML==6.0.3
+albumentations==2.0.8
+roboflow==1.2.16
+python-dotenv==1.2.1
+
+# Para la etapa de entrenamiento (Cuando se llegue a esa fase):
+# ultralytics
