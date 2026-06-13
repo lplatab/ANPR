@@ -18,6 +18,8 @@ import os
 import random
 import shutil
 from pathlib import Path
+import hashlib
+from collections import defaultdict
 
 import cv2
 from dotenv import load_dotenv
@@ -42,7 +44,7 @@ load_dotenv()  # carga las variables de un archivo .env si existe
 # Pasar la API key
 API_KEY = os.environ.get("ROBOFLOW_API_KEY", "TU_API_KEY")
 
-BASE_DIR = Path(__file__).resolve().parent      # carpeta donde vive main.py
+BASE_DIR = Path(__file__).resolve().parent      # carpeta de main.py
 DOWNLOAD_DIR = BASE_DIR / "datasets"            # aqui se descargan los crudos
 MERGED_DIR = BASE_DIR / "dataset_unido"         # salida del merge + augmentation
 
@@ -260,6 +262,32 @@ def verificar_conteos():
         lbls = len(list((MERGED_DIR / s / "labels").glob("*.txt")))
         print(f"  {s}: {imgs} imagenes, {lbls} etiquetas")
 
+def verificar_fugas():
+    """Busca imagenes identicas (byte a byte) que aparezcan en mas de un split.
+    Si una misma imagen esta en train y en valid/test, hay fuga de datos."""
+    print("\n=== VERIFICACION DE FUGAS ENTRE SPLITS ===")
+
+    def hash_img(p):
+        return hashlib.md5(p.read_bytes()).hexdigest()
+
+    hashes = defaultdict(list)
+    for s in SPLITS:
+        img_dir = MERGED_DIR / s / "images"
+        if not img_dir.exists():
+            continue
+        for f in img_dir.iterdir():
+            if f.is_file():
+                hashes[hash_img(f)].append(f"{s}/{f.name}")
+
+    fugas = 0
+    for h, paths in hashes.items():
+        splits = {p.split("/")[0] for p in paths}
+        if len(splits) > 1:                 # misma imagen en mas de un split
+            print(f"  FUGA: {paths}")
+            fugas += 1
+    print(f"  Imagenes duplicadas entre splits: {fugas}")
+    if fugas == 0:
+        print("  OK: no hay fugas entre splits.")
 
 # ----------------------------------------------------------------------------
 # MAIN
@@ -281,6 +309,7 @@ def main():
         guardar_muestras_check()
 
     verificar_conteos()
+    verificar_fugas()     
     print("\nListo. Dataset final en:", MERGED_DIR)
 
 

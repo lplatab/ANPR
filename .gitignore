@@ -11,12 +11,21 @@ ENV/
 # No tiene sentido versionarlos en git.
 datasets/
 dataset_unido/
+*.zip
 
 # Modelos entrenados y resultados de entrenamiento
 runs/
 weights/
 *.pt
 *.onnx
+val-7/
+val-8/
+
+# Excepciones: SÍ versionar los pesos de estos dos modelos
+!placas_yolo11s_reducido/weights/
+!placas_yolo11s_reducido/weights/*.pt
+!placas_yolo11s_unido/weights/
+!placas_yolo11s_unido/weights/*.pt
 
 # Python
 __pycache__/
